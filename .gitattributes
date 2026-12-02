@@ -1,0 +1,12 @@
+# Normaliza saltos de línea: LF en el repo para todo texto
+# (clave para que los scripts .sh y el workflow corran en Linux/CI).
+* text=auto eol=lf
+
+# Los scripts de PowerShell se quedan con CRLF (amigable en Windows).
+*.ps1 text eol=crlf
+
+# Binarios comunes, sin normalizar.
+*.png binary
+*.jpg binary
+*.ico binary
+*.woff2 binary

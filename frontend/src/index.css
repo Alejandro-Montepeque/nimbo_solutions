@@ -1,0 +1,209 @@
+@import "tailwindcss";
+
+/* ── Variante dark basada en el atributo data-theme / preferencia del SO ──
+   Usamos una clase controlada por JS + la media query del sistema. */
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+/* ── Tokens de marca expuestos a Tailwind ─────────────────────────────
+   Se mapean a variables CSS de runtime (@theme inline), por lo que las
+   utilidades como bg-brand / text-ink cambian solas en modo claro/oscuro. */
+@theme inline {
+  --color-paper: var(--paper);
+  --color-surface: var(--surface);
+  --color-ink: var(--ink);
+  --color-ink-soft: var(--ink-soft);
+  --color-brand: var(--brand);
+  --color-brand-2: var(--brand-2);
+  --color-brand-ink: var(--brand-ink);
+  --color-accent: var(--accent);
+  --color-accent-2: var(--accent-2);
+  --color-line: var(--line);
+
+  --font-display: "Bricolage Grotesque", system-ui, sans-serif;
+  --font-body: "Hanken Grotesk", system-ui, -apple-system, sans-serif;
+
+  --radius-card: 18px;
+}
+
+/* ── Paleta (claro) ─────────────────────────────── */
+:root {
+  --paper: #f4f5f8;
+  --surface: #ffffff;
+  --ink: #13141c;
+  --ink-soft: #555a6e;
+  --brand: #2f44ff;
+  --brand-2: #1b2bd1;
+  --brand-ink: #ffffff;
+  --accent: #ff5a40;
+  --accent-2: #ffc73a;
+  --line: #e4e6ec;
+  --shadow: 0 2px 4px rgba(19, 20, 28, 0.05), 0 18px 44px -20px rgba(19, 20, 28, 0.28);
+  color-scheme: light;
+}
+
+/* Oscuro por preferencia del sistema (si el usuario no forzó "light") */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --paper: #0c0d14;
+    --surface: #171922;
+    --ink: #eef0f7;
+    --ink-soft: #9aa0b4;
+    --brand: #5e6dff;
+    --brand-2: #3d4dff;
+    --brand-ink: #ffffff;
+    --accent: #ff6f57;
+    --accent-2: #ffd05c;
+    --line: #262a39;
+    --shadow: 0 2px 4px rgba(0, 0, 0, 0.4), 0 20px 50px -22px rgba(0, 0, 0, 0.75);
+    color-scheme: dark;
+  }
+}
+
+/* Oscuro forzado por el botón de tema */
+:root[data-theme="dark"] {
+  --paper: #0c0d14;
+  --surface: #171922;
+  --ink: #eef0f7;
+  --ink-soft: #9aa0b4;
+  --brand: #5e6dff;
+  --brand-2: #3d4dff;
+  --brand-ink: #ffffff;
+  --accent: #ff6f57;
+  --accent-2: #ffd05c;
+  --line: #262a39;
+  --shadow: 0 2px 4px rgba(0, 0, 0, 0.4), 0 20px 50px -22px rgba(0, 0, 0, 0.75);
+  color-scheme: dark;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+  body {
+    margin: 0;
+    background: var(--paper);
+    color: var(--ink);
+    font-family: var(--font-body);
+    font-size: 17px;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+    overflow-x: hidden;
+  }
+  h1, h2, h3 {
+    font-family: var(--font-display);
+    font-weight: 700;
+    line-height: 1.02;
+    letter-spacing: -0.02em;
+    text-wrap: balance;
+    margin: 0;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+    *, *::before, *::after {
+      animation: none !important;
+      transition: none !important;
+    }
+  }
+}
+
+/* ── Utilidades y componentes ornamentales ─────────────────────────── */
+@layer components {
+  .shadow-card {
+    box-shadow: var(--shadow);
+  }
+
+  /* Antetítulo con cuadrito de acento */
+  .eyebrow {
+    font-family: var(--font-body);
+    font-weight: 700;
+    font-size: 0.76rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin: 0 0 18px;
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+  }
+  .eyebrow::before {
+    content: "";
+    width: 10px;
+    height: 10px;
+    border-radius: 3px;
+    background: var(--accent);
+  }
+
+  /* Subrayado amarillo a mano sobre una palabra clave */
+  .mark {
+    position: relative;
+    white-space: nowrap;
+  }
+  .mark::after {
+    content: "";
+    position: absolute;
+    left: -2%;
+    right: -2%;
+    bottom: 0.08em;
+    height: 0.34em;
+    background: var(--accent-2);
+    z-index: -1;
+    border-radius: 4px;
+    transform: rotate(-1.2deg);
+  }
+
+  /* Formas de color difuminadas del hero */
+  .blob {
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(8px);
+    z-index: 0;
+    pointer-events: none;
+  }
+  .b1 {
+    background: radial-gradient(circle at 35% 35%, var(--brand), transparent 72%);
+    top: -80px;
+    right: -60px;
+  }
+  .b2 {
+    background: radial-gradient(circle at 35% 35%, var(--accent), transparent 72%);
+    bottom: -70px;
+    left: -40px;
+  }
+
+  /* Punto que late en la insignia del hero */
+  .ping-dot {
+    position: relative;
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: var(--accent);
+  }
+  .ping-dot::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    background: var(--accent);
+    animation: ping 1.8s ease-out infinite;
+  }
+  @keyframes ping {
+    0% { transform: scale(1); opacity: 0.6; }
+    100% { transform: scale(2.6); opacity: 0; }
+  }
+
+  /* Aparición suave */
+  .reveal {
+    opacity: 0;
+    transform: translateY(18px);
+    animation: rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) forwards;
+  }
+  .reveal-2 { animation-delay: 0.06s; }
+  .reveal-3 { animation-delay: 0.12s; }
+  .reveal-4 { animation-delay: 0.18s; }
+  @keyframes rise {
+    to { opacity: 1; transform: none; }
+  }
+}

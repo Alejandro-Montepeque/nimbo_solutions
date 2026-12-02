@@ -1,0 +1,47 @@
+# Nginx sirve el build de Vite (carpeta dist). ${PORT} lo pone envsubst al
+# arrancar (Cloud Run => 8080 por defecto).
+server {
+    listen       ${PORT};
+    listen       [::]:${PORT};
+    server_name  _;
+
+    root   /usr/share/nginx/html;
+    index  index.html;
+
+    gzip               on;
+    gzip_comp_level    6;
+    gzip_min_length    256;
+    gzip_vary          on;
+    gzip_proxied       any;
+    gzip_types         text/plain text/css application/javascript
+                       application/json image/svg+xml;
+
+    add_header X-Content-Type-Options "nosniff" always;
+    add_header X-Frame-Options        "SAMEORIGIN" always;
+    add_header Referrer-Policy        "strict-origin-when-cross-origin" always;
+
+    location = /_health {
+        access_log off;
+        default_type text/plain;
+        return 200 "ok\n";
+    }
+
+    # Assets con hash de Vite: cache larga e inmutable.
+    location /assets/ {
+        expires 1y;
+        add_header Cache-Control "public, immutable";
+    }
+
+    # SPA / landing: cualquier ruta cae en index.html.
+    location / {
+        try_files $uri $uri/ /index.html;
+    }
+
+    # El HTML no se cachea para que los cambios salgan al instante.
+    location = /index.html {
+        add_header X-Content-Type-Options "nosniff" always;
+        add_header X-Frame-Options        "SAMEORIGIN" always;
+        add_header Referrer-Policy        "strict-origin-when-cross-origin" always;
+        add_header Cache-Control          "no-cache" always;
+    }
+}

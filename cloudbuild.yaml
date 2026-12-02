@@ -1,0 +1,91 @@
+# ─────────────────────────────────────────────────────────────
+# Cloud Build: construye y despliega los DOS servicios en Cloud Run.
+#   1) API (NestJS)      -> servicio nimbo-api
+#   2) Frontend (Vite)   -> servicio nimbo-frontend
+#
+# El frontend necesita conocer la URL del API al construirse (Vite la integra
+# en el bundle), así que primero se despliega el API, se toma su URL y con ella
+# se construye el frontend. Al final, el CORS del API se restringe al frontend.
+#
+# Uso:
+#   gcloud builds submit --config cloudbuild.yaml
+#
+# Requisitos previos (una vez): ver README.md > "Preparar el proyecto GCP".
+# ─────────────────────────────────────────────────────────────
+substitutions:
+  _REGION: us-central1
+  _REPO: nimbo
+  _API_SERVICE: nimbo-api
+  _WEB_SERVICE: nimbo-frontend
+
+steps:
+  # 1) Construir y subir la imagen del API
+  - id: build-api
+    name: gcr.io/cloud-builders/docker
+    args:
+      - build
+      - -t
+      - ${_REGION}-docker.pkg.dev/$PROJECT_ID/${_REPO}/${_API_SERVICE}:latest
+      - ./backend
+  - id: push-api
+    name: gcr.io/cloud-builders/docker
+    args:
+      - push
+      - ${_REGION}-docker.pkg.dev/$PROJECT_ID/${_REPO}/${_API_SERVICE}:latest
+
+  # 2) Desplegar el API y guardar su URL
+  - id: deploy-api
+    name: gcr.io/google.com/cloudsdktool/cloud-sdk
+    entrypoint: bash
+    args:
+      - -c
+      - |
+        gcloud run deploy ${_API_SERVICE} \
+          --image ${_REGION}-docker.pkg.dev/$PROJECT_ID/${_REPO}/${_API_SERVICE}:latest \
+          --region ${_REGION} --platform managed --allow-unauthenticated --port 8080
+        gcloud run services describe ${_API_SERVICE} --region ${_REGION} \
+          --format 'value(status.url)' > /workspace/api_url.txt
+        echo "API desplegado en: $$(cat /workspace/api_url.txt)"
+
+  # 3) Construir el frontend con VITE_API_URL = URL del API
+  - id: build-web
+    name: gcr.io/cloud-builders/docker
+    entrypoint: bash
+    args:
+      - -c
+      - |
+        API_URL="$$(cat /workspace/api_url.txt)"
+        docker build \
+          --build-arg VITE_API_URL="$$API_URL" \
+          -t ${_REGION}-docker.pkg.dev/$PROJECT_ID/${_REPO}/${_WEB_SERVICE}:latest \
+          ./frontend
+  - id: push-web
+    name: gcr.io/cloud-builders/docker
+    args:
+      - push
+      - ${_REGION}-docker.pkg.dev/$PROJECT_ID/${_REPO}/${_WEB_SERVICE}:latest
+
+  # 4) Desplegar el frontend y restringir el CORS del API a su origen
+  - id: deploy-web
+    name: gcr.io/google.com/cloudsdktool/cloud-sdk
+    entrypoint: bash
+    args:
+      - -c
+      - |
+        gcloud run deploy ${_WEB_SERVICE} \
+          --image ${_REGION}-docker.pkg.dev/$PROJECT_ID/${_REPO}/${_WEB_SERVICE}:latest \
+          --region ${_REGION} --platform managed --allow-unauthenticated --port 8080
+        WEB_URL="$$(gcloud run services describe ${_WEB_SERVICE} --region ${_REGION} --format 'value(status.url)')"
+        gcloud run services update ${_API_SERVICE} --region ${_REGION} \
+          --update-env-vars CORS_ORIGIN="$$WEB_URL"
+        echo "────────────────────────────────────────────"
+        echo "Frontend: $$WEB_URL"
+        echo "API:      $$(cat /workspace/api_url.txt)"
+        echo "────────────────────────────────────────────"
+
+images:
+  - ${_REGION}-docker.pkg.dev/$PROJECT_ID/${_REPO}/${_API_SERVICE}:latest
+  - ${_REGION}-docker.pkg.dev/$PROJECT_ID/${_REPO}/${_WEB_SERVICE}:latest
+
+options:
+  logging: CLOUD_LOGGING_ONLY

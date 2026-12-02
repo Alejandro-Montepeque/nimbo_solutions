@@ -1,0 +1,31 @@
+# Levanta front + back ya "dockerizados" en local, como se verán en Cloud Run.
+#   docker compose up --build
+# Front:  http://localhost:8080
+# API:    http://localhost:8081  (health: /healthz)
+services:
+  api:
+    build: ./backend
+    ports:
+      - "8081:8080"
+    environment:
+      PORT: "8080"
+      CORS_ORIGIN: "http://localhost:8080"
+      # SMTP opcional: descomenta y completa para recibir correos de verdad.
+      # SMTP_HOST: "smtp.tu-proveedor.com"
+      # SMTP_PORT: "587"
+      # SMTP_USER: "usuario"
+      # SMTP_PASS: "contraseña"
+      # QUOTE_TO: "cotizaciones@nimbosolutions.com"
+
+  web:
+    build:
+      context: ./frontend
+      args:
+        # El front habla con el API a través de esta URL (puerto publicado del api).
+        VITE_API_URL: "http://localhost:8081"
+    ports:
+      - "8080:8080"
+    environment:
+      PORT: "8080"
+    depends_on:
+      - api

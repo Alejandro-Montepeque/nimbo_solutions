@@ -1,0 +1,25 @@
+# Construye la imagen del frontend inyectando la URL del API (VITE_API_URL)
+# en tiempo de build. Uso:
+#   gcloud builds submit ./frontend --config frontend/cloudbuild.yaml \
+#     --substitutions _API_URL=https://nimbo-api-xxxx.run.app
+substitutions:
+  _REGION: us-central1
+  _REPO: nimbo
+  _SERVICE: nimbo-frontend
+  _API_URL: ""
+
+steps:
+  - name: gcr.io/cloud-builders/docker
+    args:
+      - build
+      - --build-arg
+      - VITE_API_URL=${_API_URL}
+      - -t
+      - ${_REGION}-docker.pkg.dev/$PROJECT_ID/${_REPO}/${_SERVICE}:latest
+      - .
+
+images:
+  - ${_REGION}-docker.pkg.dev/$PROJECT_ID/${_REPO}/${_SERVICE}:latest
+
+options:
+  logging: CLOUD_LOGGING_ONLY
