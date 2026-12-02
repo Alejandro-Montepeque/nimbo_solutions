@@ -75,7 +75,8 @@ docker compose up --build
 
 ## En vivo
 
-- **Frontend:** https://nimbo-frontend-qvzttkhtmq-uc.a.run.app
+- **Sitio (dominio propio):** https://nimbo-solutions.alejandromontepeque.dev
+- **Frontend (Cloud Run):** https://nimbo-frontend-qvzttkhtmq-uc.a.run.app
 - **API:** https://nimbo-api-qvzttkhtmq-uc.a.run.app
 - Proyecto GCP: `nimbo-solutions` · Región: `us-central1`
 

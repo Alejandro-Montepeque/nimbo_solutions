@@ -17,7 +17,7 @@ env:
   WIF_PROVIDER: projects/306085090249/locations/global/workloadIdentityPools/github-pool/providers/github-provider
   DEPLOY_SA: github-deployer@nimbo-solutions.iam.gserviceaccount.com
   # Dominio propio del frontend (además de la URL .run.app)
-  CUSTOM_DOMAIN: nimbo.alejandromontepeque.dev
+  CUSTOM_DOMAIN: nimbo-solutions.alejandromontepeque.dev
 
 jobs:
   deploy:
