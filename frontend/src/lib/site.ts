@@ -1,9 +1,9 @@
 // Datos de contacto y marca. Se pueden sobreescribir al construir con
 // variables VITE_* (ver README). Valores de ejemplo por ahora.
 export const SITE = {
-  email: import.meta.env.VITE_EMAIL ?? "hola@nimbosolutions.com",
-  // Número de WhatsApp con código de país, solo dígitos (ej. 50371234567).
-  whatsapp: import.meta.env.VITE_WHATSAPP ?? "50300000000",
+  email: import.meta.env.VITE_EMAIL ?? "jonathanmontepeque@gmail.com",
+  // Número de WhatsApp con código de país, solo dígitos (+503 El Salvador).
+  whatsapp: import.meta.env.VITE_WHATSAPP ?? "50377205305",
   linkedin: import.meta.env.VITE_LINKEDIN ?? "#",
 } as const;
 

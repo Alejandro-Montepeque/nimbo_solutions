@@ -16,6 +16,8 @@ env:
   WEB_SERVICE: nimbo-frontend
   WIF_PROVIDER: projects/306085090249/locations/global/workloadIdentityPools/github-pool/providers/github-provider
   DEPLOY_SA: github-deployer@nimbo-solutions.iam.gserviceaccount.com
+  # Dominio propio del frontend (además de la URL .run.app)
+  CUSTOM_DOMAIN: nimbo.alejandromontepeque.dev
 
 jobs:
   deploy:
@@ -77,7 +79,7 @@ jobs:
       - name: Ajustar CORS del API
         run: |
           gcloud run services update ${API_SERVICE} --region ${REGION} \
-            --update-env-vars CORS_ORIGIN="$WEB_URL" --quiet
+            --update-env-vars "^|^CORS_ORIGIN=https://${CUSTOM_DOMAIN},${WEB_URL}" --quiet
 
       - name: Resumen del despliegue
         run: |
