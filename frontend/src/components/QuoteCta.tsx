@@ -89,10 +89,10 @@ export function QuoteCta() {
                     <input name="nombre" type="text" placeholder="Tu nombre" aria-label="Tu nombre" required className={fieldCls} />
                     <input name="contacto" type="text" placeholder="Correo o WhatsApp" aria-label="Correo o WhatsApp" required className={fieldCls} />
                   </div>
-                  <select name="tipo" aria-label="Tipo de proyecto" required defaultValue="" className={`${fieldCls} cursor-pointer appearance-none invalid:text-white/50`}>
-                    <option value="" disabled>¿Qué necesitas?</option>
+                  <select name="tipo" aria-label="Tipo de proyecto" required defaultValue="" className={`${fieldCls} cursor-pointer appearance-none [color-scheme:light] invalid:text-white/50`}>
+                    <option value="" disabled style={{ backgroundColor: "#fff", color: "#13141c" }}>¿Qué necesitas?</option>
                     {TIPOS.map((t) => (
-                      <option key={t} value={t} className="text-[#13141c]">{t}</option>
+                      <option key={t} value={t} style={{ backgroundColor: "#fff", color: "#13141c" }}>{t}</option>
                     ))}
                   </select>
                   <textarea name="mensaje" placeholder="Cuéntanos brevemente tu proyecto…" aria-label="Tu proyecto" className={`${fieldCls} min-h-[92px] resize-y`} />
