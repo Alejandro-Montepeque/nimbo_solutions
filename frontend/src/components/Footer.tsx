@@ -33,7 +33,7 @@ export function Footer() {
             <b className="text-[0.78rem] uppercase tracking-[0.12em] text-ink-soft">Contacto</b>
             <a href="#cotiza" className="text-[0.95rem] text-ink-soft no-underline hover:text-ink">Cotiza tu proyecto</a>
             <a href={`mailto:${SITE.email}`} className="text-[0.95rem] text-ink-soft no-underline hover:text-ink">{SITE.email}</a>
-            <a href={SITE.linkedin} className="text-[0.95rem] text-ink-soft no-underline hover:text-ink">LinkedIn</a>
+            <a href={SITE.linkedin} target="_blank" rel="noopener noreferrer" className="text-[0.95rem] text-ink-soft no-underline hover:text-ink">LinkedIn</a>
           </div>
         </div>
         <div className="mt-[42px] flex flex-wrap justify-between gap-3 border-t border-line pt-6 text-[0.86rem] text-ink-soft">
